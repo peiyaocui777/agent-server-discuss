@@ -1,0 +1,19 @@
+{
+  "groups": [
+    {
+      "name": "dify.api",
+      "type": "com.kernel.server.discuss.config.DifyConfig",
+      "sourceType": "com.kernel.server.discuss.config.DifyConfig"
+    },
+    {
+      "name": "outline.streaming",
+      "type": "com.kernel.server.discuss.config.StreamingConfig",
+      "sourceType": "com.kernel.server.discuss.config.StreamingConfig"
+    }
+  ],
+  "properties": [],
+  "hints": [],
+  "ignored": {
+    "properties": []
+  }
+}
