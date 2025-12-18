@@ -1,0 +1,52 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    # 应用名称
+    name: @artifactId@
+  profiles:
+    # 环境配置
+    active: @active@
+  cloud:
+    nacos:
+      username: @nacos.username@
+      password: @nacos.password@
+      discovery:
+        # 解决获取IP为内网，一般微服务采用内网安全性、可用性高
+        # ip: 127.0.0.1
+        # 服务注册地址
+        server-addr: ${NACOS_HOST:kernel-nacos}:${NACOS_PORT:8848}
+        namespace: @nacos.namespace@
+      config:
+        # 配置中心地址
+        server-addr: ${spring.cloud.nacos.discovery.server-addr}
+        # 配置文件格式
+        file-extension: yml
+        # 命名空间
+        namespace: @nacos.namespace@
+        # 配置组
+        group: DEFAULT_GROUP
+  config:
+    import:
+      - optional:nacos:kernel-app-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+
+# Dify API配置(可在Nacos中覆盖)
+dify:
+  api:
+    url: https://api.dify.ai/v1
+    key: ${DIFY_API_KEY:your-api-key}
+    outline-workflow-id: ${DIFY_OUTLINE_WORKFLOW_ID:}
+    guide-workflow-id: ${DIFY_GUIDE_WORKFLOW_ID:}
+
+# 流式输出速度配置
+outline:
+  streaming:
+    level1-delay: 1000
+    level2-delay: 650
+    level3-delay: 400
+    level4-delay: 250
+    level5-delay: 200
+    random-enabled: true
+    random-variation: 0.3
