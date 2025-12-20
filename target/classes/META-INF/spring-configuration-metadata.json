@@ -1,6 +1,10 @@
 {
   "groups": [
     {
+      "name": "dify",
+      "type": "com.kernel.server.discuss.config.DifyConfig"
+    },
+    {
       "name": "dify.api",
       "type": "com.kernel.server.discuss.config.DifyConfig",
       "sourceType": "com.kernel.server.discuss.config.DifyConfig"
@@ -11,7 +15,78 @@
       "sourceType": "com.kernel.server.discuss.config.StreamingConfig"
     }
   ],
-  "properties": [],
+  "properties": [
+    {
+      "name": "dify.api.connect-timeout",
+      "type": "java.lang.Long",
+      "description": "连接超时时间（毫秒）",
+      "sourceType": "com.kernel.server.discuss.config.DifyConfig",
+      "defaultValue": 30000
+    },
+    {
+      "name": "dify.api.discuss-api-key",
+      "type": "java.lang.String",
+      "description": "引导讨论工作流 API Key",
+      "sourceType": "com.kernel.server.discuss.config.DifyConfig"
+    },
+    {
+      "name": "dify.api.guide-workflow-id",
+      "type": "java.lang.String",
+      "description": "引导对话工作流ID.",
+      "sourceType": "com.kernel.server.discuss.config.DifyConfig"
+    },
+    {
+      "name": "dify.api.key",
+      "type": "java.lang.String",
+      "description": "Dify API Key.",
+      "sourceType": "com.kernel.server.discuss.config.DifyConfig"
+    },
+    {
+      "name": "dify.api.outline-api-key",
+      "type": "java.lang.String",
+      "description": "大纲生成工作流 API Key",
+      "sourceType": "com.kernel.server.discuss.config.DifyConfig"
+    },
+    {
+      "name": "dify.api.outline-workflow-id",
+      "type": "java.lang.String",
+      "description": "大纲生成工作流ID.",
+      "sourceType": "com.kernel.server.discuss.config.DifyConfig"
+    },
+    {
+      "name": "dify.api.read-timeout",
+      "type": "java.lang.Long",
+      "description": "读取超时时间（毫秒）",
+      "sourceType": "com.kernel.server.discuss.config.DifyConfig",
+      "defaultValue": 120000
+    },
+    {
+      "name": "dify.api.report-api-key",
+      "type": "java.lang.String",
+      "description": "报告生成工作流 API Key",
+      "sourceType": "com.kernel.server.discuss.config.DifyConfig"
+    },
+    {
+      "name": "dify.api.url",
+      "type": "java.lang.String",
+      "description": "Dify API URL.",
+      "sourceType": "com.kernel.server.discuss.config.DifyConfig"
+    },
+    {
+      "name": "outline.streaming.level1-delay",
+      "type": "java.lang.Integer",
+      "description": "第1级节点显示延迟(毫秒).",
+      "sourceType": "com.kernel.server.discuss.config.StreamingConfig",
+      "defaultValue": 1000
+    },
+    {
+      "name": "outline.streaming.random-enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用随机波动.",
+      "sourceType": "com.kernel.server.discuss.config.StreamingConfig",
+      "defaultValue": true
+    }
+  ],
   "hints": [],
   "ignored": {
     "properties": []

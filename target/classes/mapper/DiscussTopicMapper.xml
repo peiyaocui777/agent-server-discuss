@@ -1,5 +1,93 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.kernel.server.discuss.mapper.DiscussTopicMapper">
-    <!-- TODO: 实现Mapper方法 -->
+
+    <resultMap type="com.kernel.server.discuss.domain.entity.DiscussTopic" id="DiscussTopicResult">
+        <id property="topicId" column="id"/>
+        <result property="topicName" column="topic_name"/>
+        <result property="learningGoal" column="learning_goal"/>
+        <result property="teacherId" column="teacher_id"/>
+        <result property="status" column="status"/>
+        <result property="topicText" column="topic_text"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="frameworkVersion" column="framework_version"/>
+        <result property="createTime" column="created_at"/>
+        <result property="updateTime" column="updated_at"/>
+    </resultMap>
+
+    <sql id="selectTopicVo">
+        select id, topic_name, learning_goal, teacher_id, status, topic_text, source_type, framework_version, created_at, updated_at
+        from topics
+    </sql>
+
+    <insert id="insertTopic"
+            parameterType="com.kernel.server.discuss.domain.entity.DiscussTopic"
+            useGeneratedKeys="true"
+            keyProperty="topicId"
+            keyColumn="id">
+        INSERT INTO topics
+        (
+            topic_name,
+            learning_goal,
+            teacher_id,
+            status,
+            topic_text,
+            source_type,
+            framework_version
+        )
+        VALUES
+        (
+            #{topicName},
+            #{learningGoal},
+            #{teacherId},
+            #{status},
+            #{topicText},
+            #{sourceType},
+            #{frameworkVersion}
+        )
+    </insert>
+
+    <update id="updateTopic" parameterType="com.kernel.server.discuss.domain.entity.DiscussTopic">
+        update topics
+        <set>
+            <if test="topicName != null and topicName != ''">topic_name = #{topicName},</if>
+            <if test="learningGoal != null">learning_goal = #{learningGoal},</if>
+            <if test="topicText != null">topic_text = #{topicText},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            updated_at = NOW()
+        </set>
+        where id = #{topicId}
+    </update>
+
+    <select id="selectTopicList" parameterType="com.kernel.server.discuss.domain.entity.DiscussTopic" resultMap="DiscussTopicResult">
+        <include refid="selectTopicVo"/>
+        <where>
+            <if test="topicName != null and topicName != ''">
+                AND topic_name like concat('%', #{topicName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="teacherId != null">
+                AND teacher_id = #{teacherId}
+            </if>
+            <if test="frameworkVersion != null and frameworkVersion != ''">
+                AND framework_version = #{frameworkVersion}
+            </if>
+        </where>
+        order by created_at desc
+    </select>
+
+    <select id="selectTopicById" parameterType="Long" resultMap="DiscussTopicResult">
+        <include refid="selectTopicVo"/>
+        where id = #{topicId}
+    </select>
+
+    <delete id="deleteTopicByIds" parameterType="Long">
+        delete from topics where id in
+        <foreach collection="array" item="topicId" open="(" separator="," close=")">
+            #{topicId}
+        </foreach>
+    </delete>
+
 </mapper>

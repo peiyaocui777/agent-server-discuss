@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kernel.server.discuss.mapper.DiscussReportMapper">
+
+    <resultMap type="com.kernel.server.discuss.domain.entity.DiscussReport" id="DiscussReportResult">
+        <id property="id" column="id"/>
+        <result property="reportId" column="report_id"/>
+        <result property="sessionId" column="session_id"/>
+        <result property="topicId" column="topic_id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="reportContent" column="report_content"/>
+        <result property="reportJson" column="report_json"/>
+        <result property="levelScores" column="level_scores"/>
+        <result property="totalRounds" column="total_rounds"/>
+        <result property="totalNodes" column="total_nodes"/>
+        <result property="maxLevel" column="max_level"/>
+        <result property="correctionCount" column="correction_count"/>
+        <result property="offTopicCount" column="off_topic_count"/>
+        <result property="nodeCoverageRate" column="node_coverage_rate"/>
+        <result property="overallScore" column="overall_score"/>
+        <result property="gradeLevel" column="grade_level"/>
+        <result property="workflowRunId" column="workflow_run_id"/>
+        <result property="generationDurationMs" column="generation_duration_ms"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="created_at"/>
+    </resultMap>
+
+    <sql id="selectReportVo">
+        select id, report_id, session_id, topic_id, student_id, report_content, report_json, level_scores,
+               total_rounds, total_nodes, max_level, correction_count, off_topic_count, node_coverage_rate,
+               overall_score, grade_level, workflow_run_id, generation_duration_ms, status, created_at
+        from evaluation_reports
+    </sql>
+
+    <insert id="insertReport"
+            parameterType="com.kernel.server.discuss.domain.entity.DiscussReport"
+            useGeneratedKeys="true"
+            keyProperty="id"
+            keyColumn="id">
+        INSERT INTO evaluation_reports
+        (
+            report_id,
+            session_id,
+            topic_id,
+            student_id,
+            report_content,
+            report_json,
+            level_scores,
+            total_rounds,
+            total_nodes,
+            max_level,
+            correction_count,
+            off_topic_count,
+            node_coverage_rate,
+            overall_score,
+            grade_level,
+            workflow_run_id,
+            generation_duration_ms,
+            status
+        )
+        VALUES
+        (
+            #{reportId},
+            #{sessionId},
+            #{topicId},
+            #{studentId},
+            #{reportContent},
+            #{reportJson}::jsonb,
+            #{levelScores}::jsonb,
+            #{totalRounds},
+            #{totalNodes},
+            #{maxLevel},
+            #{correctionCount},
+            #{offTopicCount},
+            #{nodeCoverageRate},
+            #{overallScore},
+            #{gradeLevel},
+            #{workflowRunId},
+            #{generationDurationMs},
+            #{status}
+        )
+    </insert>
+
+    <select id="selectReportList" parameterType="com.kernel.server.discuss.domain.entity.DiscussReport" resultMap="DiscussReportResult">
+        <include refid="selectReportVo"/>
+        <where>
+            <if test="sessionId != null">
+                AND session_id = #{sessionId}
+            </if>
+            <if test="topicId != null">
+                AND topic_id = #{topicId}
+            </if>
+            <if test="studentId != null">
+                AND student_id = #{studentId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="gradeLevel != null and gradeLevel != ''">
+                AND grade_level = #{gradeLevel}
+            </if>
+        </where>
+        order by created_at desc
+    </select>
+
+    <select id="selectReportById" parameterType="Long" resultMap="DiscussReportResult">
+        <include refid="selectReportVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectReportByReportId" parameterType="String" resultMap="DiscussReportResult">
+        <include refid="selectReportVo"/>
+        where report_id = #{reportId}
+    </select>
+
+    <select id="selectReportBySessionId" parameterType="Long" resultMap="DiscussReportResult">
+        <include refid="selectReportVo"/>
+        where session_id = #{sessionId}
+        order by created_at desc
+        limit 1
+    </select>
+
+    <delete id="deleteReportByIds" parameterType="Long">
+        delete from evaluation_reports where id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>
+

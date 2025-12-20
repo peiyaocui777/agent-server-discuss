@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kernel.server.discuss.mapper.ConversationTurnMapper">
+
+    <resultMap type="com.kernel.server.discuss.domain.entity.ConversationTurn" id="ConversationTurnResult">
+        <id property="turnId" column="id"/>
+        <result property="sessionId" column="session_id"/>
+        <result property="roundNumber" column="round_number"/>
+        <result property="nodeId" column="node_id"/>
+        <result property="nodeTitle" column="node_title"/>
+        <result property="nodeLevel" column="node_level"/>
+        <result property="level" column="level"/>
+        <result property="questionIndex" column="question_index"/>
+        <result property="questionText" column="question_text"/>
+        <result property="expectedPoints" column="expected_points"/>
+        <result property="aiQuestion" column="ai_question"/>
+        <result property="userAnswer" column="user_answer"/>
+        <result property="relevance" column="relevance"/>
+        <result property="qualityScore" column="quality_score"/>
+        <result property="conceptsCovered" column="concepts_covered"/>
+        <result property="assessmentJson" column="assessment_json"/>
+        <result property="missingPoints" column="missing_points"/>
+        <result property="suggestedAction" column="suggested_action"/>
+        <result property="advanceType" column="advance_type"/>
+        <result property="stateBefore" column="state_before"/>
+        <result property="stateAfter" column="state_after"/>
+        <result property="aiResponse" column="ai_response"/>
+        <result property="createTime" column="created_at"/>
+    </resultMap>
+
+    <sql id="selectTurnVo">
+        select id, session_id, round_number, node_id, node_title, node_level, level, question_index,
+               question_text, expected_points, ai_question, user_answer, relevance, quality_score,
+               concepts_covered, assessment_json, missing_points, suggested_action, advance_type,
+               state_before, state_after, ai_response, created_at
+        from conversation_turns
+    </sql>
+
+    <insert id="insertTurn"
+            parameterType="com.kernel.server.discuss.domain.entity.ConversationTurn"
+            useGeneratedKeys="true"
+            keyProperty="turnId"
+            keyColumn="id">
+        INSERT INTO conversation_turns
+        (
+            session_id,
+            round_number,
+            node_id,
+            node_title,
+            node_level,
+            level,
+            question_index,
+            question_text,
+            expected_points,
+            ai_question,
+            user_answer,
+            relevance,
+            quality_score,
+            concepts_covered,
+            assessment_json,
+            missing_points,
+            suggested_action,
+            advance_type,
+            state_before,
+            state_after,
+            ai_response
+        )
+        VALUES
+        (
+            #{sessionId},
+            #{roundNumber},
+            #{nodeId},
+            #{nodeTitle},
+            #{nodeLevel},
+            #{level},
+            #{questionIndex},
+            #{questionText},
+            #{expectedPoints}::jsonb,
+            #{aiQuestion},
+            #{userAnswer},
+            #{relevance},
+            #{qualityScore},
+            #{conceptsCovered}::jsonb,
+            #{assessmentJson}::jsonb,
+            #{missingPoints}::jsonb,
+            #{suggestedAction},
+            #{advanceType},
+            #{stateBefore}::jsonb,
+            #{stateAfter}::jsonb,
+            #{aiResponse}
+        )
+    </insert>
+
+    <select id="selectTurnList" parameterType="com.kernel.server.discuss.domain.entity.ConversationTurn" resultMap="ConversationTurnResult">
+        <include refid="selectTurnVo"/>
+        <where>
+            <if test="sessionId != null">
+                AND session_id = #{sessionId}
+            </if>
+            <if test="level != null">
+                AND level = #{level}
+            </if>
+            <if test="relevance != null and relevance != ''">
+                AND relevance = #{relevance}
+            </if>
+        </where>
+        order by round_number asc
+    </select>
+
+    <select id="selectTurnsBySessionId" parameterType="Long" resultMap="ConversationTurnResult">
+        <include refid="selectTurnVo"/>
+        where session_id = #{sessionId}
+        order by round_number asc
+    </select>
+
+    <select id="selectTurnsBySessionIdStr" parameterType="String" resultMap="ConversationTurnResult">
+        <include refid="selectTurnVo"/>
+        where session_id = (
+            select id from discussion_sessions where session_key = #{sessionId} limit 1
+        )
+        order by round_number asc
+    </select>
+
+    <select id="selectTurnById" parameterType="Long" resultMap="ConversationTurnResult">
+        <include refid="selectTurnVo"/>
+        where id = #{turnId}
+    </select>
+
+    <select id="selectMaxRoundNumber" parameterType="Long" resultType="Integer">
+        select COALESCE(max(round_number), 0) from conversation_turns where session_id = #{sessionId}
+    </select>
+
+    <select id="selectRecentTurns" resultMap="ConversationTurnResult">
+        <include refid="selectTurnVo"/>
+        where session_id = #{sessionId}
+        order by round_number desc
+        limit #{limit}
+    </select>
+
+</mapper>
+

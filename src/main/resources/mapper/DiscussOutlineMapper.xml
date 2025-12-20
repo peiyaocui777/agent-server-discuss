@@ -1,5 +1,105 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.kernel.server.discuss.mapper.DiscussOutlineMapper">
-    <!-- TODO: 实现Mapper方法 -->
+
+    <resultMap type="com.kernel.server.discuss.domain.entity.DiscussOutline" id="DiscussOutlineResult">
+        <id property="outlineId" column="id"/>
+        <result property="topicId" column="topic_id"/>
+        <result property="outlineJson" column="outline_json"/>
+        <result property="totalNodes" column="total_nodes"/>
+        <result property="totalQuestions" column="total_questions"/>
+        <result property="frameworkSchema" column="framework_schema"/>
+        <result property="workflowRunId" column="workflow_run_id"/>
+        <result property="elapsedTimeMs" column="elapsed_time_ms"/>
+        <result property="validationErrors" column="validation_errors"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="created_at"/>
+    </resultMap>
+
+    <sql id="selectOutlineVo">
+        select id, topic_id, outline_json, total_nodes, total_questions, framework_schema, 
+               workflow_run_id, elapsed_time_ms, validation_errors, status, created_at
+        from outlines
+    </sql>
+
+    <insert id="insertOutline"
+            parameterType="com.kernel.server.discuss.domain.entity.DiscussOutline"
+            useGeneratedKeys="true"
+            keyProperty="outlineId"
+            keyColumn="id">
+        INSERT INTO outlines
+        (
+            topic_id,
+            outline_json,
+            total_nodes,
+            total_questions,
+            framework_schema,
+            workflow_run_id,
+            elapsed_time_ms,
+            validation_errors,
+            status
+        )
+        VALUES
+        (
+            #{topicId},
+            #{outlineJson}::jsonb,
+            #{totalNodes},
+            #{totalQuestions},
+            #{frameworkSchema},
+            #{workflowRunId},
+            #{elapsedTimeMs},
+            #{validationErrors}::jsonb,
+            #{status}
+        )
+    </insert>
+
+    <update id="updateOutline" parameterType="com.kernel.server.discuss.domain.entity.DiscussOutline">
+        update outlines
+        <set>
+            <if test="outlineJson != null">outline_json = #{outlineJson}::jsonb,</if>
+            <if test="totalNodes != null">total_nodes = #{totalNodes},</if>
+            <if test="totalQuestions != null">total_questions = #{totalQuestions},</if>
+            <if test="frameworkSchema != null">framework_schema = #{frameworkSchema},</if>
+            <if test="workflowRunId != null">workflow_run_id = #{workflowRunId},</if>
+            <if test="elapsedTimeMs != null">elapsed_time_ms = #{elapsedTimeMs},</if>
+            <if test="validationErrors != null">validation_errors = #{validationErrors}::jsonb,</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+        </set>
+        where id = #{outlineId}
+    </update>
+
+    <select id="selectOutlineList" parameterType="com.kernel.server.discuss.domain.entity.DiscussOutline" resultMap="DiscussOutlineResult">
+        <include refid="selectOutlineVo"/>
+        <where>
+            <if test="topicId != null">
+                AND topic_id = #{topicId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="frameworkSchema != null and frameworkSchema != ''">
+                AND framework_schema = #{frameworkSchema}
+            </if>
+        </where>
+        order by created_at desc
+    </select>
+
+    <select id="selectOutlineById" parameterType="Long" resultMap="DiscussOutlineResult">
+        <include refid="selectOutlineVo"/>
+        where id = #{outlineId}
+    </select>
+
+    <select id="selectOutlineByTopicId" parameterType="Long" resultMap="DiscussOutlineResult">
+        <include refid="selectOutlineVo"/>
+        where topic_id = #{topicId}
+        order by created_at desc
+    </select>
+
+    <delete id="deleteOutlineByIds" parameterType="Long">
+        delete from outlines where id in
+        <foreach collection="array" item="outlineId" open="(" separator="," close=")">
+            #{outlineId}
+        </foreach>
+    </delete>
+
 </mapper>

@@ -20,6 +20,28 @@
             <artifactId>kernel-framework-core</artifactId>
         </dependency>
 
+        <!-- DataSource + JDBC(MyBatis/PageHelper) -->
+        <dependency>
+            <groupId>com.kernel</groupId>
+            <artifactId>kernel-framework-datasource</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.kernel</groupId>
+            <artifactId>kernel-framework-jdbc</artifactId>
+        </dependency>
+
+        <!-- Security -->
+        <dependency>
+            <groupId>com.kernel</groupId>
+            <artifactId>kernel-framework-security</artifactId>
+        </dependency>
+
+        <!-- OpenFeign (custom enable annotation, interceptors, etc.) -->
+        <dependency>
+            <groupId>com.kernel</groupId>
+            <artifactId>kernel-framework-openfeign</artifactId>
+        </dependency>
+
         <!-- Redis -->
         <dependency>
             <groupId>com.kernel</groupId>
@@ -43,6 +65,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
+        <!-- WebFlux (for WebClient SSE streaming) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
         </dependency>
 
         <!-- Nacos/Sentinel/Undertow/Swagger/Log -->
@@ -77,4 +105,35 @@
             <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>io.fabric8</groupId>
+                <artifactId>docker-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <excludes>
+                    <exclude>**/*.xlsx</exclude>
+                    <exclude>**/*.xls</exclude>
+                </excludes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <includes>
+                    <include>**/*.xlsx</include>
+                    <include>**/*.xls</include>
+                </includes>
+            </resource>
+        </resources>
+    </build>
 </project>

@@ -1,6 +1,17 @@
 server:
   port: 8085
 
+# Dify工作流配置（生产环境从Nacos读取）
+# 每个工作流使用独立的API Key
+dify:
+  api:
+    url: ${DIFY_API_URL:http://192.168.1.100/v1}
+    outline-api-key: ${DIFY_OUTLINE_API_KEY:app-81e2DRfKzD3Uib9rDt64WZze}
+    discuss-api-key: ${DIFY_DISCUSS_API_KEY:app-8WKCUQORmUaDaG4epByDL7ls}
+    report-api-key: ${DIFY_REPORT_API_KEY:app-i3cdUycWkrHYDHcMQdmodnLU}
+    connect-timeout: 30000
+    read-timeout: 120000
+
 spring:
   application:
     # 应用名称
@@ -27,26 +38,13 @@ spring:
         namespace: @nacos.namespace@
         # 配置组
         group: DEFAULT_GROUP
+        # 共享配置
+        # shared-configs:
+          # - data-id: kernel-app-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+    # 暂时修复因sentinel导致的无法启动
+    # openfeign:
+      #lazy-attributes-resolution: true
   config:
     import:
       - optional:nacos:kernel-app-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
       - optional:nacos:${spring.application.name}-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
-
-# Dify API配置(可在Nacos中覆盖)
-dify:
-  api:
-    url: https://api.dify.ai/v1
-    key: ${DIFY_API_KEY:your-api-key}
-    outline-workflow-id: ${DIFY_OUTLINE_WORKFLOW_ID:}
-    guide-workflow-id: ${DIFY_GUIDE_WORKFLOW_ID:}
-
-# 流式输出速度配置
-outline:
-  streaming:
-    level1-delay: 1000
-    level2-delay: 650
-    level3-delay: 400
-    level4-delay: 250
-    level5-delay: 200
-    random-enabled: true
-    random-variation: 0.3
